@@ -4,7 +4,7 @@ import VueJsx from "@vitejs/plugin-vue-jsx";
 import {resolve} from 'path'
 import {visualizer} from "rollup-plugin-visualizer";
 import SlidePlugin from './src/components/slide/data.js';
-import {getLastCommit} from "git-last-commit";
+
 import UnoCSS from 'unocss/vite'
 import VueMacros from 'unplugin-vue-macros/vite'
 import Icons from 'unplugin-icons/vite'
@@ -20,12 +20,15 @@ const lifecycle = process.env.npm_lifecycle_event;
 let isCdnBuild = ['build-oss', 'report-oss'].includes(lifecycle)
 let isAnalyseBuild = ['report-oss', 'report'].includes(lifecycle)
 
-export default defineConfig(() => {
-  return new Promise(resolve => {
-    let latestCommitHash = ''
-    getLastCommit((err, commit) => {
-      if (!err) latestCommitHash = commit.shortHash
-      resolve({
+export default defineConfig(async () => {
+  let latestCommitHash = ''
+  try {
+    const { execSync } = await import('child_process')
+    latestCommitHash = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim()
+  } catch {
+    latestCommitHash = 'unknown'
+  }
+  return {
         plugins: [
           Icons({
             autoInstall: true,
